@@ -17,7 +17,7 @@ This document records genuine AI-assisted development interactions during the co
 - **Correction made:**
   1. Replaced `psycopg2-binary` with `psycopg[binary]` (`3.3.9`) in `.venv` and `requirements.txt` so standard `postgresql://` URLs (including Render production URLs) work out of the box with SQLAlchemy 2.1.10.
   2. Kept `document_id` and `document_owner_id` as indexed UUID columns on `NandiniAuditLog` without a cascading foreign key, and wrote `test_audit_log_survives_document_deletion` to verify audit records remain intact after document deletion.
-- **Related Git commit:** Consolidated into initial `main` branch upload (`https://github.com/nandu-12-coder/-trustvault-secure-document-sharing/commits/main`).
+- **Related Git commit:** Consolidated into initial `main` branch upload (`https://github.com/nandu-12-coder/-trustvault-secure-document-sharing/commit/c7218ba38a6521fbc3ac152987e9835da1a58fb4`).
 
 ---
 
@@ -34,7 +34,7 @@ This document records genuine AI-assisted development interactions during the co
 - **Correction made:**
   1. Added `_strip_text` WTForms input filters on `full_name` and `email` in `vault_app/forms/auth_forms.py` so whitespace is trimmed before validation.
   2. Separated `app.app_context()` database setup/teardown from `app.test_client()` in `tests/test_stage2_auth.py` so every HTTP request gets a fresh request/app context, verifying all 7 Stage 2 security tests pass alongside Stage 1 tests (`12 passed`).
-- **Related Git commit:** Consolidated into initial `main` branch upload (`https://github.com/nandu-12-coder/-trustvault-secure-document-sharing/commits/main`).
+- **Related Git commit:** Consolidated into initial `main` branch upload (`https://github.com/nandu-12-coder/-trustvault-secure-document-sharing/commit/c7218ba38a6521fbc3ac152987e9835da1a58fb4`).
 
 ---
 
@@ -51,7 +51,7 @@ This document records genuine AI-assisted development interactions during the co
 - **Correction made:**
   1. Restricted `/documents/<doc_id>/content` strictly to `INLINE_PREVIEW_MIMES` (`application/pdf`, `image/png`, `image/jpeg`, `text/plain`, `text/csv`), returning `403` for Office formats unless `download` permission is held, and added `Cache-Control: no-store, no-cache, must-revalidate, max-age=0, private` and `X-Content-Type-Options: nosniff` on all document responses.
   2. Separated `required_action="revoke"` (owner or admin per **G4**) from `required_action="view"` / `"download"` (strictly owner or active share recipient), verified by `test_g1_unauthorized_access_blocked_across_all_endpoints` and `test_g3_view_only_cannot_download_until_upgraded`.
-- **Related Git commit:** Consolidated into initial `main` branch upload (`https://github.com/nandu-12-coder/-trustvault-secure-document-sharing/commits/main`).
+- **Related Git commit:** Consolidated into initial `main` branch upload (`https://github.com/nandu-12-coder/-trustvault-secure-document-sharing/commit/c7218ba38a6521fbc3ac152987e9835da1a58fb4`).
 
 ---
 
@@ -68,7 +68,7 @@ This document records genuine AI-assisted development interactions during the co
 - **Correction made:**
   1. Recorded `document_view` exclusively on `/documents/<doc_id>/view` (and only `unauthorized_access` on 403 probes to `/content`) so viewing any file writes exactly one entry.
   2. Added `auto_commit=False` inside `record_nandini_audit_event()` so mutations flush and commit the domain change and its hash-chained audit entry atomically in one transaction, verified by `test_g5_exact_once_lifecycle_and_hash_chain_integrity` and `test_owner_audit_scope_isolation_and_rollback_atomicity`.
-- **Related Git commit:** Consolidated into initial `main` branch upload (`https://github.com/nandu-12-coder/-trustvault-secure-document-sharing/commits/main`).
+- **Related Git commit:** Consolidated into initial `main` branch upload (`https://github.com/nandu-12-coder/-trustvault-secure-document-sharing/commit/c7218ba38a6521fbc3ac152987e9835da1a58fb4`).
 
 ---
 
@@ -84,8 +84,8 @@ This document records genuine AI-assisted development interactions during the co
   2. `ruff check` also flagged a broad `except Exception:` in `vault_app/routes/health.py` and missing `ClassVar` typing on `SQLALCHEMY_ENGINE_OPTIONS`.
 - **Correction made:**
   1. Added explicit `tv_ua_hash` (SHA-256 of `User-Agent`) and `tv_last_seen` timestamp tracking on login (`vault_app/routes/auth.py`) plus `@app.before_request` validation (`enforce_session_binding_and_timeout()` in `vault_app/__init__.py`) that immediately logs out and clears the session on User-Agent mismatch or idle timeout—even when `session.permanent = True`.
-  2. Narrowed `health.py` exception handling to `except SQLAlchemyError:`, added `ClassVar` typing, and verified `29 passed in 29.53s` (`pytest`), `All checks passed!` (`ruff`), and `0` issues (`bandit`).
-- **Related Git commit:** Consolidated into initial `main` branch upload (`https://github.com/nandu-12-coder/-trustvault-secure-document-sharing/commits/main`).
+  2. Narrowed `health.py` exception handling to `except SQLAlchemyError:`, added `ClassVar` typing, and verified Stage 7 historical result `29 passed in 29.53s` (`pytest`), `All checks passed!` (`ruff`), and `0` issues (`bandit`). *(Current full-suite verification on 2026-12-06 after Stage 8 and Remember Me: `36 passed in 22.09s` via `pytest`, `All checks passed!` via `ruff`, and `0` issues via `bandit`.)*
+- **Related Git commit:** Consolidated into initial `main` branch upload (`https://github.com/nandu-12-coder/-trustvault-secure-document-sharing/commit/c7218ba38a6521fbc3ac152987e9835da1a58fb4`).
 
 ---
 
@@ -102,4 +102,4 @@ This document records genuine AI-assisted development interactions during the co
 - **Correction made:**
   1. Connected `@user_loaded_from_cookie.connect_via(app)` (`bind_remembered_session()` in `vault_app/__init__.py`) to set `session.permanent = True`, `tv_ua_hash`, and `tv_last_seen` when restoring a remembered user, preserving both multi-request persistence and User-Agent session binding.
   2. Refined `tests/test_remember_me.py` to distinguish non-empty tokens from `remember_token=;` deletion cookies, passing all 4 Remember Me tests cleanly.
-- **Related Git commit:** Consolidated into initial `main` branch upload (`https://github.com/nandu-12-coder/-trustvault-secure-document-sharing/commits/main`).
+- **Related Git commit:** Consolidated into initial `main` branch upload (`https://github.com/nandu-12-coder/-trustvault-secure-document-sharing/commit/c7218ba38a6521fbc3ac152987e9835da1a58fb4`).
