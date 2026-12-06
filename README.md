@@ -1,5 +1,7 @@
 # TrustVault — Secure Document-Sharing System
 
+> Repository: `-trustvault-secure-document-sharing`
+
 Built by **Gunji Nandini** for the Snovasys Fresher Hiring Challenge 2026.
 
 TrustVault is a security-first Flask + PostgreSQL document-sharing platform enforcing server-side authorization (`view` vs `download`), immediate access revocation, Fernet encryption at rest outside `static/`, Argon2id authentication, and a tamper-evident SHA-256 hash-chained audit trail.
