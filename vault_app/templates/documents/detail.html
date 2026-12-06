@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block title %}{{ document.title }}{% endblock %}
+
+{% block content %}
+<div class="tv-card p-4 p-md-5">
+    <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4 pb-3 border-bottom">
+        <div>
+            <span class="badge tv-badge-soft mb-2 text-uppercase">Access Level: {{ access_level }}</span>
+            <h1 class="h3 fw-bold mb-1">{{ document.title }}</h1>
+            <p class="text-muted small mb-0">Document ID: <code>{{ document.id }}</code></p>
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+            <a class="btn btn-outline-secondary" href="{{ url_for('documents.my_documents') if access_level == 'owner' else url_for('documents.shared_documents') }}">
+                Back
+            </a>
+            <a class="btn tv-btn-outline-teal" href="{{ url_for('documents.view_document', doc_id=document.id) }}">
+                <i class="bi bi-eye me-1"></i>Preview
+            </a>
+            {% if access_level in ['owner', 'download'] %}
+                <a class="btn tv-btn-primary" href="{{ url_for('documents.download_document', doc_id=document.id) }}">
+                    <i class="bi bi-download me-1"></i>Download
+                </a>
+            {% endif %}
+            {% if access_level == 'owner' %}
+                <a class="btn tv-btn-primary" href="{{ url_for('shares.manage_shares', doc_id=document.id) }}">
+                    <i class="bi bi-share me-1"></i>Manage Sharing
+                </a>
+                <a class="btn btn-outline-secondary" href="{{ url_for('audit.document_audit_trail', doc_id=document.id) }}">
+                    <i class="bi bi-journal-text me-1"></i>Audit Log
+                </a>
+            {% endif %}
+            {% if access_level == 'owner' or current_user.role == 'admin' %}
+                <form method="post" action="{{ url_for('documents.delete_document', doc_id=document.id) }}" onsubmit="return confirm('Permanently delete this document?');">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit" class="btn btn-danger">
+                        <i class="bi bi-trash me-1"></i>Delete Document
+                    </button>
+                </form>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="row g-3">
+        <div class="col-md-6">
+            <div class="p-3 rounded-3 h-100" style="background: var(--tv-mint-soft);">
+                <div class="small text-muted">Sanitized Filename</div>
+                <div class="fw-semibold"><code>{{ document.original_filename }}</code></div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="p-3 rounded-3 h-100" style="background: var(--tv-mint-soft);">
+                <div class="small text-muted">MIME Type &amp; Size</div>
+                <div class="fw-semibold">{{ document.mime_type }} &middot; {{ document.file_size }} bytes</div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="p-3 rounded-3 h-100" style="background: var(--tv-mint-soft);">
+                <div class="small text-muted">Owner</div>
+                <div class="fw-semibold">{{ document.owner.full_name }} ({{ document.owner.email }})</div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="p-3 rounded-3 h-100" style="background: var(--tv-mint-soft);">
+                <div class="small text-muted">At-Rest Protection</div>
+                <div class="fw-semibold text-success"><i class="bi bi-shield-lock-fill me-1"></i>Fernet Authenticated Encryption Active</div>
+            </div>
+        </div>
+        <div class="col-12">
+            <div class="p-3 rounded-3" style="background: var(--tv-mint-soft);">
+                <div class="small text-muted">SHA-256 Plaintext Integrity Checksum</div>
+                <div class="fw-semibold text-break"><code>{{ document.sha256_checksum }}</code></div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+{% block title %}Profile &amp; Security Settings{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+    <div>
+        <span class="badge tv-badge-soft mb-1">Account &amp; Security Controls</span>
+        <h1 class="h4 fw-bold mb-0">Profile &amp; Settings</h1>
+    </div>
+    <a class="btn btn-sm tv-btn-outline-teal" href="{{ url_for('auth.dashboard') }}">
+        <i class="bi bi-arrow-left me-1"></i>Back to Dashboard
+    </a>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-5">
+        <div class="tv-card p-4 h-100">
+            {% set name_parts = current_user.full_name.strip().split() %}
+            {% set initials = ((name_parts[0][0] if name_parts else 'U') ~ (name_parts[-1][0] if name_parts|length > 1 else ''))|upper %}
+            <div class="d-flex align-items-center gap-3 mb-4">
+                <span class="tv-avatar" style="width: 54px; height: 54px; font-size: 1.1rem;">{{ initials }}</span>
+                <div>
+                    <h2 class="h5 fw-bold mb-0">{{ current_user.full_name }}</h2>
+                    <div class="text-muted small">{{ current_user.email }}</div>
+                </div>
+            </div>
+
+            <ul class="list-group list-group-flush small mb-3">
+                <li class="list-group-item px-0 d-flex justify-content-between">
+                    <span class="text-muted">Role</span>
+                    <span class="fw-semibold text-uppercase">{{ current_user.role }}</span>
+                </li>
+                <li class="list-group-item px-0 d-flex justify-content-between">
+                    <span class="text-muted">Account Status</span>
+                    <span class="badge bg-success-subtle text-success">Active</span>
+                </li>
+                <li class="list-group-item px-0 d-flex justify-content-between">
+                    <span class="text-muted">Owned Documents</span>
+                    <span class="fw-semibold">{{ owned_count }}</span>
+                </li>
+                <li class="list-group-item px-0 d-flex justify-content-between">
+                    <span class="text-muted">Shared With Me</span>
+                    <span class="fw-semibold">{{ shared_count }}</span>
+                </li>
+                <li class="list-group-item px-0 d-flex justify-content-between">
+                    <span class="text-muted">Member Since</span>
+                    <span class="fw-semibold">{{ current_user.created_at.strftime('%Y-%m-%d') }}</span>
+                </li>
+            </ul>
+        </div>
+    </div>
+
+    <div class="col-lg-7" id="security-settings">
+        <div class="tv-card p-4 mb-4">
+            <h2 class="h5 fw-bold mb-1">Update Password</h2>
+            <p class="text-muted small mb-4">Passwords are verified and re-hashed server-side using Argon2id.</p>
+
+            <form method="post" action="{{ url_for('auth.profile') }}" novalidate data-tv-loading>
+                {{ form.hidden_tag() }}
+
+                <div class="mb-3">
+                    {{ form.current_password.label(class="form-label fw-semibold small") }}
+                    {{ form.current_password(class="form-control", placeholder="Enter current password") }}
+                    {% for err in form.current_password.errors %}
+                        <div class="text-danger small mt-1">{{ err }}</div>
+                    {% endfor %}
+                </div>
+
+                <div class="mb-3">
+                    {{ form.new_password.label(class="form-label fw-semibold small") }}
+                    {{ form.new_password(class="form-control", placeholder="At least 10 chars with upper/lower/digit/symbol") }}
+                    {% for err in form.new_password.errors %}
+                        <div class="text-danger small mt-1">{{ err }}</div>
+                    {% endfor %}
+                </div>
+
+                <div class="mb-4">
+                    {{ form.confirm_new_password.label(class="form-label fw-semibold small") }}
+                    {{ form.confirm_new_password(class="form-control", placeholder="Confirm new password") }}
+                    {% for err in form.confirm_new_password.errors %}
+                        <div class="text-danger small mt-1">{{ err }}</div>
+                    {% endfor %}
+                </div>
+
+                {{ form.submit(class="btn tv-btn-primary px-4 fw-semibold") }}
+            </form>
+        </div>
+
+        <div class="tv-card p-4">
+            <h2 class="h6 fw-bold mb-3"><i class="bi bi-shield-check text-success me-2"></i>Active Security Settings</h2>
+            <div class="row g-2 small">
+                <div class="col-sm-6">
+                    <div class="p-3 rounded-3 bg-light">
+                        <div class="text-muted">Session Cookie Policy</div>
+                        <div class="fw-semibold">HttpOnly &middot; SameSite=Lax</div>
+                    </div>
+                </div>
+                <div class="col-sm-6">
+                    <div class="p-3 rounded-3 bg-light">
+                        <div class="text-muted">Session Binding &amp; Timeout</div>
+                        <div class="fw-semibold">User-Agent Bound &middot; 30m Idle</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

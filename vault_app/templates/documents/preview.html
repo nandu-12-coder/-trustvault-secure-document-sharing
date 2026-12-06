@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}Preview {{ document.title }}{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+    <div>
+        <span class="badge tv-badge-soft text-uppercase mb-1">Access: {{ access_level }}</span>
+        <h1 class="h4 fw-bold mb-0">{{ document.title }}</h1>
+        <div class="small text-muted">{{ document.original_filename }} &middot; {{ document.mime_type }}</div>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+        <a class="btn btn-outline-secondary" href="{{ url_for('documents.document_detail', doc_id=document.id) }}">
+            Details
+        </a>
+        {% if access_level in ['owner', 'download'] %}
+            <a class="btn tv-btn-primary" href="{{ url_for('documents.download_document', doc_id=document.id) }}">
+                <i class="bi bi-download me-1"></i>Download
+            </a>
+        {% else %}
+            <span class="badge bg-warning-subtle text-warning-emphasis align-self-center px-3 py-2">
+                <i class="bi bi-eye me-1"></i>View-Only Mode (Download Disabled)
+            </span>
+        {% endif %}
+    </div>
+</div>
+
+<div class="tv-card p-4">
+    {% if text_preview is not none %}
+        <pre class="p-3 rounded-3 border mb-0" style="background: var(--tv-mint-soft); max-height: 70vh; overflow: auto; white-space: pre-wrap;">{{ text_preview }}</pre>
+    {% elif document.mime_type in ['image/png', 'image/jpeg'] %}
+        <div class="text-center">
+            <img src="{{ url_for('documents.stream_document_content', doc_id=document.id) }}" alt="{{ document.title }}" class="img-fluid rounded border shadow-sm" style="max-height: 75vh;">
+        </div>
+    {% elif document.mime_type == 'application/pdf' %}
+        <div class="ratio ratio-16x9" style="min-height: 70vh;">
+            <iframe src="{{ url_for('documents.stream_document_content', doc_id=document.id) }}#toolbar=0&navpanes=0" title="{{ document.title }}" class="rounded border"></iframe>
+        </div>
+    {% else %}
+        <div class="text-center py-5">
+            <span class="tv-stat-icon mx-auto mb-3"><i class="bi bi-file-earmark-lock"></i></span>
+            <h2 class="h5 fw-bold mt-2">Browser Preview Unavailable for {{ document.mime_type }}</h2>
+            <p class="text-muted mb-0">
+                {% if access_level in ['owner', 'download'] %}
+                    You have download permission for this file. Use the Download button to open it locally.
+                {% else %}
+                    Your current permission is <strong>View Only</strong>, so this Office format cannot be downloaded.
+                {% endif %}
+            </p>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

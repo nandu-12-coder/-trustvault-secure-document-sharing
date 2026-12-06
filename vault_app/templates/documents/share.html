@@ -1,0 +1,210 @@
+{% extends "base.html" %}
+{% block title %}Share {{ document.title }}{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+    <div>
+        <span class="badge tv-badge-soft mb-1">Owner-Only Sharing Control</span>
+        <h1 class="h4 fw-bold mb-0">Share "{{ document.title }}"</h1>
+    </div>
+    <a class="btn tv-btn-outline-teal" href="{{ url_for('documents.document_detail', doc_id=document.id) }}">
+        <i class="bi bi-arrow-left me-1"></i>Back to Document
+    </a>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-5">
+        <div class="tv-card p-4 h-100">
+            <h2 class="h5 fw-bold mb-3">Grant User Access</h2>
+
+            <div class="mb-3">
+                <label for="userSearchInput" class="form-label small fw-semibold text-muted">
+                    Quick Search Colleague by Email
+                </label>
+                <input type="text" id="userSearchInput" class="form-control form-control-sm" placeholder="Type at least 2 characters...">
+                <div id="userSearchResults" class="list-group mt-2 small"></div>
+            </div>
+
+            <form method="post" action="{{ url_for('shares.manage_shares', doc_id=document.id) }}" novalidate data-tv-loading>
+                {{ form.hidden_tag() }}
+
+                <div class="mb-3">
+                    {{ form.recipient_email.label(class="form-label fw-semibold small") }}
+                    {{ form.recipient_email(class="form-control", id="recipientEmailInput", placeholder="colleague@example.com") }}
+                    {% for err in form.recipient_email.errors %}
+                        <div class="text-danger small mt-1">{{ err }}</div>
+                    {% endfor %}
+                </div>
+
+                <div class="mb-4">
+                    {{ form.permission.label(class="form-label fw-semibold small") }}
+                    {{ form.permission(class="form-select") }}
+                    <div class="form-text">
+                        <strong>View Only</strong> blocks file download; <strong>View &amp; Download</strong> allows both.
+                    </div>
+                </div>
+
+                <div class="d-grid">
+                    {{ form.submit(class="btn tv-btn-primary fw-semibold") }}
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="col-lg-7">
+        <div class="tv-card p-4 h-100">
+            <h2 class="h5 fw-bold mb-3">Shared Users &amp; Permission Status</h2>
+
+            {% if shares %}
+                <div class="table-responsive">
+                    <table class="table align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Recipient</th>
+                                <th>Status</th>
+                                <th>Permission</th>
+                                <th class="text-end">Update / Revoke</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for share in shares %}
+                                <tr>
+                                    <td>
+                                        <div class="fw-semibold">{{ share.recipient.full_name }}</div>
+                                        <div class="small text-muted">{{ share.recipient.email }}</div>
+                                    </td>
+                                    <td>
+                                        {% if share.is_active %}
+                                            <span class="badge bg-success-subtle text-success">Active</span>
+                                        {% else %}
+                                            <span class="badge bg-secondary-subtle text-secondary">Revoked</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <span class="badge tv-badge-soft text-uppercase">{{ share.permission }}</span>
+                                    </td>
+                                    <td class="text-end">
+                                        {% if share.is_active %}
+                                            <div class="d-inline-flex align-items-center gap-1 flex-wrap justify-content-end">
+                                                <form method="post" action="{{ url_for('shares.change_permission', doc_id=document.id, share_id=share.id) }}" class="d-inline-flex align-items-center gap-1">
+                                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                                    <select name="permission" class="form-select form-select-sm" style="width: auto;">
+                                                        <option value="view" {% if share.permission == 'view' %}selected{% endif %}>View</option>
+                                                        <option value="download" {% if share.permission == 'download' %}selected{% endif %}>Download</option>
+                                                    </select>
+                                                    <button type="submit" class="btn btn-sm tv-btn-outline-teal">Save</button>
+                                                </form>
+                                                <button
+                                                    type="button"
+                                                    class="btn btn-sm btn-outline-danger"
+                                                    data-bs-toggle="modal"
+                                                    data-bs-target="#revokeConfirmModal"
+                                                    data-revoke-url="{{ url_for('shares.revoke_share', doc_id=document.id, share_id=share.id) }}"
+                                                    data-recipient-email="{{ share.recipient.email }}"
+                                                >
+                                                    Revoke
+                                                </button>
+                                            </div>
+                                        {% else %}
+                                            <span class="small text-muted">
+                                                Revoked{% if share.revoked_at %} ({{ share.revoked_at.strftime('%Y-%m-%d %H:%M') }}){% endif %}
+                                            </span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="text-center py-4 text-muted">
+                    <span class="tv-stat-icon mx-auto mb-2"><i class="bi bi-lock"></i></span>
+                    <p class="mt-2 mb-0 small">This document is private and not shared with anyone yet.</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- Access Revocation Confirmation Modal -->
+<div class="modal fade" id="revokeConfirmModal" tabindex="-1" aria-labelledby="revokeModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content rounded-4 border-0 shadow">
+            <div class="modal-header border-bottom-0">
+                <h5 class="modal-title fw-bold text-danger" id="revokeModalLabel">
+                    <i class="bi bi-shield-exclamation me-2"></i>Revoke Document Access
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <p class="mb-0">
+                    Are you sure you want to immediately revoke access for
+                    <strong id="revokeTargetEmail">this user</strong>?
+                    They will lose view and download access straight away.
+                </p>
+            </div>
+            <div class="modal-footer border-top-0">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                <form id="revokeConfirmForm" method="post" action="#">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit" class="btn btn-danger">Confirm Immediate Revoke</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+(function () {
+    const revokeModal = document.getElementById("revokeConfirmModal");
+    if (revokeModal) {
+        revokeModal.addEventListener("show.bs.modal", function (event) {
+            const trigger = event.relatedTarget;
+            if (!trigger) return;
+            const url = trigger.getAttribute("data-revoke-url") || "#";
+            const email = trigger.getAttribute("data-recipient-email") || "this user";
+            const form = document.getElementById("revokeConfirmForm");
+            const emailLabel = document.getElementById("revokeTargetEmail");
+            if (form) form.setAttribute("action", url);
+            if (emailLabel) emailLabel.textContent = email;
+        });
+    }
+
+    const searchInput = document.getElementById("userSearchInput");
+    const resultsBox = document.getElementById("userSearchResults");
+    const emailField = document.getElementById("recipientEmailInput");
+    if (!searchInput || !resultsBox || !emailField) return;
+
+    let timer = null;
+    searchInput.addEventListener("input", function () {
+        clearTimeout(timer);
+        const q = searchInput.value.trim();
+        if (q.length < 2) {
+            resultsBox.innerHTML = "";
+            return;
+        }
+        timer = setTimeout(async function () {
+            try {
+                const resp = await fetch("/api/users/search?q=" + encodeURIComponent(q));
+                if (!resp.ok) return;
+                const data = await resp.json();
+                resultsBox.innerHTML = "";
+                (data.users || []).forEach(function (user) {
+                    const btn = document.createElement("button");
+                    btn.type = "button";
+                    btn.className = "list-group-item list-group-item-action py-1";
+                    btn.textContent = user.full_name + " (" + user.email + ")";
+                    btn.addEventListener("click", function () {
+                        emailField.value = user.email;
+                        resultsBox.innerHTML = "";
+                    });
+                    resultsBox.appendChild(btn);
+                });
+            } catch (_err) {
+                resultsBox.innerHTML = "";
+            }
+        }, 250);
+    });
+})();
+</script>
+{% endblock %}

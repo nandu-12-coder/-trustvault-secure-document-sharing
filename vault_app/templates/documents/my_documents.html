@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+{% block title %}My Documents{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+    <div>
+        <span class="badge tv-badge-soft mb-1">Owner Vault</span>
+        <h1 class="h4 fw-bold mb-0">My Documents</h1>
+        <p class="text-muted small mb-0">Private encrypted documents you own. Only you can share or delete them.</p>
+    </div>
+    <a class="btn tv-btn-primary" href="{{ url_for('documents.upload_document') }}">
+        <i class="bi bi-cloud-upload me-1"></i>Upload Document
+    </a>
+</div>
+
+<div class="tv-card p-4">
+    {% if pagination.items %}
+        <div class="table-responsive">
+            <table class="table align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Document</th>
+                        <th>Type</th>
+                        <th>Size</th>
+                        <th>Access Status</th>
+                        <th>Uploaded</th>
+                        <th class="text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for doc in pagination.items %}
+                        {% set active_count = doc.shares.filter_by(is_active=True).count() %}
+                        {% set ext = doc.original_filename.rsplit('.', 1)[-1]|upper if '.' in doc.original_filename else 'FILE' %}
+                        {% set pill_cls = 'tv-file-pdf' if ext == 'PDF' else ('tv-file-doc' if ext in ['DOC', 'DOCX'] else ('tv-file-xls' if ext in ['XLS', 'XLSX', 'CSV'] else ('tv-file-img' if ext in ['PNG', 'JPG', 'JPEG'] else 'tv-file-txt'))) %}
+                        <tr data-tv-searchable="{{ doc.title }} {{ doc.original_filename }}">
+                            <td>
+                                <div class="d-flex align-items-center gap-3">
+                                    <span class="tv-file-pill {{ pill_cls }}">{{ ext[:4] }}</span>
+                                    <div>
+                                        <div class="fw-semibold">{{ doc.title }}</div>
+                                        <div class="small text-muted"><code>{{ doc.original_filename }}</code></div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td><span class="badge bg-light text-dark border">{{ doc.mime_type }}</span></td>
+                            <td class="small text-muted">
+                                {% if doc.file_size >= 1024 %}{{ "%.1f"|format(doc.file_size / 1024) }} KB{% else %}{{ doc.file_size }} B{% endif %}
+                            </td>
+                            <td>
+                                {% if active_count > 0 %}
+                                    <span class="badge tv-badge-soft">Shared ({{ active_count }})</span>
+                                {% else %}
+                                    <span class="badge bg-secondary-subtle text-secondary">Private</span>
+                                {% endif %}
+                            </td>
+                            <td class="small text-muted">{{ doc.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+                            <td class="text-end">
+                                <div class="d-inline-flex gap-1 flex-wrap justify-content-end">
+                                    <a class="btn btn-sm tv-btn-outline-teal" href="{{ url_for('documents.view_document', doc_id=doc.id) }}">
+                                        Preview
+                                    </a>
+                                    <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('documents.document_detail', doc_id=doc.id) }}">
+                                        Details
+                                    </a>
+                                    <a class="btn btn-sm tv-btn-primary" href="{{ url_for('shares.manage_shares', doc_id=doc.id) }}">
+                                        Share
+                                    </a>
+                                    <form method="post" action="{{ url_for('documents.delete_document', doc_id=doc.id) }}" class="d-inline" onsubmit="return confirm('Delete this document permanently?');">
+                                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                        <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        {% if pagination.pages > 1 %}
+            <nav class="mt-3" aria-label="Owned documents pagination">
+                <ul class="pagination pagination-sm mb-0">
+                    {% if pagination.has_prev %}
+                        <li class="page-item">
+                            <a class="page-link" href="{{ url_for('documents.my_documents', page=pagination.prev_num) }}">Previous</a>
+                        </li>
+                    {% endif %}
+                    <li class="page-item disabled">
+                        <span class="page-link">Page {{ pagination.page }} of {{ pagination.pages }}</span>
+                    </li>
+                    {% if pagination.has_next %}
+                        <li class="page-item">
+                            <a class="page-link" href="{{ url_for('documents.my_documents', page=pagination.next_num) }}">Next</a>
+                        </li>
+                    {% endif %}
+                </ul>
+            </nav>
+        {% endif %}
+    {% else %}
+        <div class="text-center py-5">
+            <span class="tv-stat-icon mx-auto mb-3"><i class="bi bi-folder-x"></i></span>
+            <h2 class="h6 fw-bold">No Documents Yet</h2>
+            <p class="text-muted small mb-3">You have not uploaded any confidential documents yet.</p>
+            <a class="btn tv-btn-primary" href="{{ url_for('documents.upload_document') }}">Upload Your First Document</a>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

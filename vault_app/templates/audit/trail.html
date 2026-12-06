@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+{% block title %}Audit Trail{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+    <div>
+        <span class="badge tv-badge-soft mb-1">Append-Only &amp; Hash-Chained (G5)</span>
+        <h1 class="h4 fw-bold mb-0">{{ scope_label }}</h1>
+    </div>
+    {% if doc_filter %}
+        <a class="btn tv-btn-outline-teal" href="{{ url_for('audit.audit_trail') }}">View All My Audit Logs</a>
+    {% endif %}
+</div>
+
+{% if chain_status is not none %}
+    <div class="alert {{ 'alert-success' if chain_status.valid else 'alert-danger' }} d-flex align-items-center justify-content-between rounded-3 shadow-sm">
+        <div>
+            {% if chain_status.valid %}
+                <i class="bi bi-shield-check me-2"></i>
+                <strong>Hash-Chain Integrity Verified:</strong> {{ chain_status.total_events }} consecutive audit events intact.
+            {% else %}
+                <i class="bi bi-exclamation-octagon-fill me-2"></i>
+                <strong>Tamper Alert:</strong> {{ chain_status.reason }}
+            {% endif %}
+        </div>
+        <span class="badge {{ 'bg-success' if chain_status.valid else 'bg-danger' }}">
+            {{ 'VALID' if chain_status.valid else 'TAMPERED' }}
+        </span>
+    </div>
+{% endif %}
+
+<div class="tv-card p-4">
+    {% if pagination.items %}
+        <div class="table-responsive">
+            <table class="table table-sm align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>#</th>
+                        <th>Timestamp (UTC)</th>
+                        <th>Action</th>
+                        <th>Actor</th>
+                        <th>Document ID</th>
+                        <th>Details</th>
+                        <th>Event Hash</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for log in pagination.items %}
+                        <tr data-tv-searchable="{{ log.action }} {{ log.details_json }} {{ log.document_id or '' }}">
+                            <td class="fw-semibold">{{ log.sequence_number }}</td>
+                            <td class="small text-muted">{{ log.created_at.strftime('%Y-%m-%d %H:%M:%S') }}</td>
+                            <td>
+                                <span class="badge tv-badge-soft">{{ log.action }}</span>
+                            </td>
+                            <td class="small">
+                                {% if log.actor %}
+                                    {{ log.actor.email }}
+                                {% else %}
+                                    <span class="text-muted">Anonymous / Unknown</span>
+                                {% endif %}
+                            </td>
+                            <td class="small">
+                                {% if log.document_id %}
+                                    <code>{{ log.document_id[:12] }}...</code>
+                                {% else %}
+                                    <span class="text-muted">&mdash;</span>
+                                {% endif %}
+                            </td>
+                            <td class="small"><code>{{ log.details_json }}</code></td>
+                            <td class="small">
+                                <code title="{{ log.event_hash }}">{{ log.event_hash[:12] }}...</code>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        {% if pagination.pages > 1 %}
+            <nav class="mt-3" aria-label="Audit trail pagination">
+                <ul class="pagination pagination-sm mb-0">
+                    {% if pagination.has_prev %}
+                        <li class="page-item">
+                            <a class="page-link" href="{{ url_for('audit.document_audit_trail', doc_id=doc_filter, page=pagination.prev_num) if doc_filter else url_for('audit.audit_trail', page=pagination.prev_num) }}">Previous</a>
+                        </li>
+                    {% endif %}
+                    <li class="page-item disabled">
+                        <span class="page-link">Page {{ pagination.page }} of {{ pagination.pages }}</span>
+                    </li>
+                    {% if pagination.has_next %}
+                        <li class="page-item">
+                            <a class="page-link" href="{{ url_for('audit.document_audit_trail', doc_id=doc_filter, page=pagination.next_num) if doc_filter else url_for('audit.audit_trail', page=pagination.next_num) }}">Next</a>
+                        </li>
+                    {% endif %}
+                </ul>
+            </nav>
+        {% endif %}
+    {% else %}
+        <div class="text-center py-5 text-muted small">
+            <span class="tv-stat-icon mx-auto mb-2"><i class="bi bi-journal-text"></i></span>
+            <p class="mt-2 mb-0">No audit events recorded in this scope yet.</p>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

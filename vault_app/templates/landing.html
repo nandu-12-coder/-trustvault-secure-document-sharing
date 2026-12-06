@@ -1,0 +1,396 @@
+{% extends "base.html" %}
+{% block title %}TrustVault — Share Securely. Always.{% endblock %}
+
+{% block body_shell %}
+<div class="tv-land-page" id="top">
+    <!-- Top White Navigation Bar -->
+    <nav class="navbar navbar-expand-lg tv-land-nav">
+        <div class="container">
+            <a class="navbar-brand d-flex align-items-center gap-2 text-decoration-none" href="{{ url_for('health.index') }}">
+                <svg width="38" height="38" viewBox="0 0 40 40" aria-hidden="true">
+                    <defs>
+                        <linearGradient id="tvNavShield" x1="0" y1="0" x2="1" y2="1">
+                            <stop offset="0%" stop-color="#20C6B8"/>
+                            <stop offset="100%" stop-color="#005B57"/>
+                        </linearGradient>
+                    </defs>
+                    <path d="M20 3 L34 8.5 V19.5 C34 28.2 27.9 34.4 20 37 C12.1 34.4 6 28.2 6 19.5 V8.5 Z" fill="#EAFBF7" stroke="#C8F5EC" stroke-width="1.5"/>
+                    <path d="M20 6 L31 10.5 V19.2 C31 26.2 26.2 31.2 20 33.4 C13.8 31.2 9 26.2 9 19.2 V10.5 Z" fill="url(#tvNavShield)"/>
+                    <rect x="15" y="18" width="10" height="8" rx="2" fill="#FFFFFF"/>
+                    <path d="M16.8 18 V15.6 C16.8 13.8 18.2 12.4 20 12.4 C21.8 12.4 23.2 13.8 23.2 15.6 V18" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round"/>
+                    <circle cx="20" cy="21.5" r="1.2" fill="#005B57"/>
+                </svg>
+                <div>
+                    <div class="tv-land-brand-title">TrustVault</div>
+                    <div class="tv-land-brand-sub">Share Securely. Always.</div>
+                </div>
+            </a>
+
+            <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#tvLandingNav" aria-controls="tvLandingNav" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <div class="collapse navbar-collapse" id="tvLandingNav">
+                <ul class="navbar-nav mx-auto align-items-lg-center gap-lg-3 my-2 my-lg-0">
+                    <li class="nav-item">
+                        <a class="tv-land-nav-link active" href="#top">
+                            <i class="bi bi-house-door"></i>
+                            <span>Home</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="tv-land-nav-link" href="#security-highlights">
+                            <i class="bi bi-shield-check"></i>
+                            <span>Security</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="tv-land-nav-link" href="#powerful-features">
+                            <i class="bi bi-star"></i>
+                            <span>Features</span>
+                        </a>
+                    </li>
+                </ul>
+
+                <div class="d-flex flex-wrap align-items-center gap-2">
+                    {% if current_user.is_authenticated %}
+                        <a class="tv-land-btn-solid" href="{{ url_for('auth.dashboard') }}">
+                            <i class="bi bi-speedometer2"></i>
+                            <span>Dashboard</span>
+                        </a>
+                        <form method="post" action="{{ url_for('auth.logout') }}" class="m-0">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <button type="submit" class="tv-land-btn-outline">
+                                <i class="bi bi-box-arrow-right"></i>
+                                <span>Logout</span>
+                            </button>
+                        </form>
+                    {% else %}
+                        <a class="tv-land-btn-outline" href="{{ url_for('auth.login') }}">
+                            <i class="bi bi-person-circle"></i>
+                            <span>Login</span>
+                        </a>
+                        <a class="tv-land-btn-solid" href="{{ url_for('auth.register') }}">
+                            <i class="bi bi-rocket-takeoff-fill"></i>
+                            <span>Get Started</span>
+                        </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="tv-land-hero">
+        <svg class="tv-land-hero-waves" viewBox="0 0 1440 520" preserveAspectRatio="none" aria-hidden="true">
+            <defs>
+                <linearGradient id="lpWaveGrad1" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0%" stop-color="#C8F5EC" stop-opacity="0.25"/>
+                    <stop offset="60%" stop-color="#20C6B8" stop-opacity="0.38"/>
+                    <stop offset="100%" stop-color="#009B8E" stop-opacity="0.5"/>
+                </linearGradient>
+                <linearGradient id="lpWaveGrad2" x1="0" y1="1" x2="1" y2="0">
+                    <stop offset="0%" stop-color="#EAFBF7" stop-opacity="0.2"/>
+                    <stop offset="100%" stop-color="#20C6B8" stop-opacity="0.45"/>
+                </linearGradient>
+            </defs>
+            <path d="M520 520 C680 340, 740 160, 960 90 C1140 30, 1290 60, 1440 0 L1440 520 Z" fill="url(#lpWaveGrad1)"/>
+            <path d="M720 520 C840 380, 960 280, 1180 230 C1300 205, 1380 140, 1440 110 L1440 520 Z" fill="url(#lpWaveGrad2)"/>
+            <path d="M630 520 C800 410, 1020 430, 1210 345 C1320 295, 1390 250, 1440 240 L1440 520 Z" fill="#FFFFFF" opacity="0.55"/>
+        </svg>
+        <div class="container position-relative" style="z-index: 2;">
+            <div class="row align-items-center g-4">
+                <div class="col-lg-6">
+                    <div class="tv-land-badge mb-3">
+                        <i class="bi bi-shield-fill-check"></i>
+                        <span>Zero-Trust Document Sharing</span>
+                    </div>
+
+                    <h1 class="tv-land-heading mb-3">
+                        Your Documents.<br>
+                        Your Control.<br>
+                        <span class="tv-land-heading-accent">Your Security.</span>
+                    </h1>
+
+                    <p class="tv-land-desc mb-4">
+                        Share confidential documents with complete control. Manage permissions, protect private files and revoke access instantly.
+                    </p>
+
+                    <div class="d-flex flex-wrap align-items-center gap-3">
+                        {% if current_user.is_authenticated %}
+                            <a class="tv-land-btn-solid px-4 py-2" href="{{ url_for('auth.dashboard') }}">
+                                <i class="bi bi-speedometer2"></i>
+                                <span>Open Dashboard</span>
+                                <i class="bi bi-arrow-right"></i>
+                            </a>
+                            <a class="tv-land-btn-outline px-4 py-2" href="{{ url_for('documents.upload_document') }}">
+                                <i class="bi bi-cloud-upload"></i>
+                                <span>Upload Document</span>
+                            </a>
+                        {% else %}
+                            <a class="tv-land-btn-solid px-4 py-2" href="{{ url_for('auth.register') }}">
+                                <i class="bi bi-rocket-takeoff-fill"></i>
+                                <span>Get Started</span>
+                                <i class="bi bi-arrow-right"></i>
+                            </a>
+                            <a class="tv-land-btn-outline px-4 py-2" href="{{ url_for('auth.login') }}">
+                                <i class="bi bi-person-circle"></i>
+                                <span>Login</span>
+                            </a>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- Right Hero Illustration: 3D Teal Shield, Lock, Floating Files, Cloud & Platform -->
+                <div class="col-lg-6 text-center">
+                    <svg viewBox="0 0 540 385" class="img-fluid" style="max-width: 520px; width: 100%; height: auto;" role="img" aria-label="TrustVault 3D Shield, Lock, Cloud, and Protected Documents Illustration">
+                        <defs>
+                            <radialGradient id="lpGlow" cx="50%" cy="48%" r="48%">
+                                <stop offset="0%" stop-color="#20C6B8" stop-opacity="0.45"/>
+                                <stop offset="65%" stop-color="#C8F5EC" stop-opacity="0.35"/>
+                                <stop offset="100%" stop-color="#EAFBF7" stop-opacity="0"/>
+                            </radialGradient>
+                            <linearGradient id="lpShieldOuter" x1="0" y1="0" x2="1" y2="1">
+                                <stop offset="0%" stop-color="#5CF0E0"/>
+                                <stop offset="50%" stop-color="#009B8E"/>
+                                <stop offset="100%" stop-color="#005B57"/>
+                            </linearGradient>
+                            <linearGradient id="lpShieldInner" x1="0" y1="0" x2="0" y2="1">
+                                <stop offset="0%" stop-color="#20C6B8"/>
+                                <stop offset="100%" stop-color="#006E67"/>
+                            </linearGradient>
+                            <linearGradient id="lpPedestalTop" x1="0" y1="0" x2="1" y2="0">
+                                <stop offset="0%" stop-color="#20C6B8"/>
+                                <stop offset="50%" stop-color="#69F0E2"/>
+                                <stop offset="100%" stop-color="#009B8E"/>
+                            </linearGradient>
+                            <linearGradient id="lpPedestalBase" x1="0" y1="0" x2="1" y2="0">
+                                <stop offset="0%" stop-color="#004C49"/>
+                                <stop offset="50%" stop-color="#00897D"/>
+                                <stop offset="100%" stop-color="#004C49"/>
+                            </linearGradient>
+                            <linearGradient id="lpBlueDoc" x1="0" y1="0" x2="1" y2="1">
+                                <stop offset="0%" stop-color="#5CA8FF"/>
+                                <stop offset="100%" stop-color="#2A6FE8"/>
+                            </linearGradient>
+                            <linearGradient id="lpTealImg" x1="0" y1="0" x2="1" y2="1">
+                                <stop offset="0%" stop-color="#20C6B8"/>
+                                <stop offset="100%" stop-color="#007E74"/>
+                            </linearGradient>
+                            <linearGradient id="lpFolder" x1="0" y1="0" x2="1" y2="1">
+                                <stop offset="0%" stop-color="#FFD26A"/>
+                                <stop offset="100%" stop-color="#F59E0B"/>
+                            </linearGradient>
+                            <filter id="lpSoftShadow" x="-15%" y="-15%" width="130%" height="135%">
+                                <feDropShadow dx="0" dy="10" stdDeviation="10" flood-color="#005B57" flood-opacity="0.18"/>
+                            </filter>
+                        </defs>
+
+                        <!-- Soft Abstract Mint Glow & Platform Shadow -->
+                        <circle cx="275" cy="180" r="170" fill="url(#lpGlow)"/>
+                        <ellipse cx="275" cy="322" rx="175" ry="26" fill="#20C6B8" opacity="0.22"/>
+
+                        <!-- Connection Arcs -->
+                        <ellipse cx="275" cy="195" rx="145" ry="38" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-dasharray="6 6" opacity="0.65"/>
+                        <path d="M135 135 Q205 155 245 170" fill="none" stroke="#FFFFFF" stroke-width="1.8" opacity="0.7"/>
+                        <path d="M405 110 Q345 140 315 160" fill="none" stroke="#FFFFFF" stroke-width="1.8" opacity="0.7"/>
+                        <path d="M385 245 Q340 230 312 220" fill="none" stroke="#FFFFFF" stroke-width="1.8" opacity="0.7"/>
+
+                        <!-- Layered Circular Security Platform -->
+                        <g filter="url(#lpSoftShadow)">
+                            <ellipse cx="275" cy="316" rx="116" ry="22" fill="#003E3B"/>
+                            <rect x="159" y="294" width="232" height="22" fill="url(#lpPedestalBase)"/>
+                            <ellipse cx="275" cy="294" rx="116" ry="21" fill="url(#lpPedestalTop)"/>
+
+                            <ellipse cx="275" cy="288" rx="90" ry="17" fill="#004D49"/>
+                            <rect x="185" y="272" width="180" height="16" fill="url(#lpPedestalBase)"/>
+                            <ellipse cx="275" cy="272" rx="90" ry="16" fill="url(#lpPedestalTop)"/>
+                        </g>
+
+                        <!-- Decorative Mint Leaves on Left -->
+                        <path d="M122 292 C104 268, 102 242, 118 228 C134 242, 134 270, 122 292 Z" fill="#009B8E" opacity="0.88"/>
+                        <path d="M132 295 C132 272, 146 254, 162 250 C162 270, 148 288, 132 295 Z" fill="#20C6B8" opacity="0.9"/>
+
+                        <!-- Large 3D Teal Shield & White Lock -->
+                        <g filter="url(#lpSoftShadow)">
+                            <path d="M275 56 L362 90 V172 C362 232 325 268 275 286 C225 268 188 232 188 172 V90 Z" fill="url(#lpShieldOuter)" stroke="#B8FAF1" stroke-width="3.2"/>
+                            <path d="M275 72 L346 100 V170 C346 221 316 251 275 267 C234 251 204 221 204 170 V100 Z" fill="url(#lpShieldInner)" stroke="#7FF5E8" stroke-width="1.8" opacity="0.96"/>
+                            <!-- Glossy Left Specular Highlight -->
+                            <path d="M204 100 L275 72 V267 C234 251 204 221 204 170 Z" fill="#FFFFFF" opacity="0.1"/>
+
+                            <!-- White Center Padlock -->
+                            <path d="M253 158 V138 C253 125 263 116 275 116 C287 116 297 125 297 138 V158" fill="none" stroke="#FFFFFF" stroke-width="11" stroke-linecap="round"/>
+                            <rect x="242" y="154" width="66" height="54" rx="12" fill="#FFFFFF"/>
+                            <circle cx="275" cy="177" r="6.5" fill="#005B57"/>
+                            <path d="M271 180 L279 180 L281 196 L269 196 Z" fill="#005B57"/>
+                        </g>
+
+                        <!-- Orbital Light Ring Around Shield -->
+                        <ellipse cx="275" cy="182" rx="108" ry="20" fill="none" stroke="#FFFFFF" stroke-width="2.2" opacity="0.75"/>
+
+                        <!-- Floating Document Icon (Top-Left) -->
+                        <g transform="translate(82 95)" filter="url(#lpSoftShadow)">
+                            <rect x="0" y="0" width="56" height="70" rx="10" fill="url(#lpBlueDoc)"/>
+                            <rect x="11" y="16" width="24" height="5" rx="2.5" fill="#FFFFFF" opacity="0.9"/>
+                            <rect x="11" y="28" width="34" height="5" rx="2.5" fill="#FFFFFF" opacity="0.85"/>
+                            <rect x="11" y="40" width="34" height="5" rx="2.5" fill="#FFFFFF" opacity="0.85"/>
+                            <rect x="11" y="52" width="22" height="5" rx="2.5" fill="#FFFFFF" opacity="0.8"/>
+                        </g>
+
+                        <!-- Floating Image/File Icon (Bottom-Left) -->
+                        <g transform="translate(115 190)" filter="url(#lpSoftShadow)">
+                            <rect x="0" y="0" width="54" height="60" rx="10" fill="url(#lpTealImg)" stroke="#A7F3E9" stroke-width="1.5"/>
+                            <circle cx="17" cy="20" r="5" fill="#FFFFFF"/>
+                            <path d="M9 47 L22 31 L31 41 L38 34 L46 47 Z" fill="#FFFFFF" opacity="0.92"/>
+                        </g>
+
+                        <!-- Floating Cloud Upload/Download Icon (Top-Right) -->
+                        <g transform="translate(382 68)" filter="url(#lpSoftShadow)">
+                            <path d="M28 62 H96 C110 62 120 52 120 39 C120 27 111 18 99 17 C94 6 82 0 69 0 C53 0 40 10 36 25 C21 26 10 37 10 50 C10 57 18 62 28 62 Z" fill="#FFFFFF"/>
+                            <!-- Up & Down Teal Arrows -->
+                            <path d="M55 47 V25 M55 25 L48 32 M55 25 L62 32" fill="none" stroke="#009B8E" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+                            <path d="M77 25 V47 M77 47 L70 40 M77 47 L84 40" fill="none" stroke="#20C6B8" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+                        </g>
+
+                        <!-- Floating Folder Icon (Bottom-Right) -->
+                        <g transform="translate(388 195)" filter="url(#lpSoftShadow)">
+                            <path d="M4 12 C4 7 8 4 13 4 H30 L37 12 H66 C71 12 74 16 74 21 V54 C74 59 70 63 65 63 H13 C8 63 4 59 4 54 Z" fill="url(#lpFolder)"/>
+                            <rect x="4" y="18" width="70" height="45" rx="8" fill="#FBBF24"/>
+                            <rect x="14" y="29" width="32" height="5" rx="2.5" fill="#FFFBEB" opacity="0.85"/>
+                        </g>
+                    </svg>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Security Highlights Strip (5 Items) -->
+    <section class="tv-land-strip-wrap" id="security-highlights">
+        <div class="container">
+            <div class="tv-land-strip">
+                <div class="tv-land-strip-item">
+                    <i class="bi bi-shield-fill-check tv-land-strip-icon"></i>
+                    <span class="tv-land-strip-label">Private by<br>Default</span>
+                </div>
+                <div class="tv-land-strip-item">
+                    <i class="bi bi-lightning-charge-fill tv-land-strip-icon"></i>
+                    <span class="tv-land-strip-label">Instant<br>Revocation</span>
+                </div>
+                <div class="tv-land-strip-item">
+                    <i class="bi bi-eye-fill tv-land-strip-icon"></i>
+                    <span class="tv-land-strip-label">View vs Download<br>Control</span>
+                </div>
+                <div class="tv-land-strip-item">
+                    <i class="bi bi-people-fill tv-land-strip-icon"></i>
+                    <span class="tv-land-strip-label">Owner-Only<br>Sharing</span>
+                </div>
+                <div class="tv-land-strip-item">
+                    <i class="bi bi-file-earmark-check-fill tv-land-strip-icon"></i>
+                    <span class="tv-land-strip-label">Tamper-Evident<br>Audit Trail</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Powerful Features Section (4 Equal Cards) -->
+    <section class="tv-land-features" id="powerful-features">
+        <div class="container">
+            <div class="text-center mb-4">
+                <div class="tv-land-section-title-wrap mb-1">
+                    <span class="tv-land-title-line"></span>
+                    <h2 class="h3 fw-bold mb-0">
+                        Powerful <span class="tv-land-heading-accent">Features</span>
+                    </h2>
+                    <span class="tv-land-title-line right"></span>
+                </div>
+                <p class="small mb-0" style="color: var(--lp-muted);">Complete control over your documents, always.</p>
+            </div>
+
+            <div class="row g-3">
+                <div class="col-md-6 col-lg-3">
+                    <div class="tv-land-feature-card">
+                        <span class="tv-land-feature-icon"><i class="bi bi-lock-fill"></i></span>
+                        <div>
+                            <h3 class="h6 fw-bold mb-1">Encrypted Private Storage</h3>
+                            <p class="small mb-0" style="color: var(--lp-muted);">
+                                Your files are encrypted and stored securely.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-6 col-lg-3">
+                    <div class="tv-land-feature-card">
+                        <span class="tv-land-feature-icon"><i class="bi bi-share-fill"></i></span>
+                        <div>
+                            <h3 class="h6 fw-bold mb-1">Secure Document Sharing</h3>
+                            <p class="small mb-0" style="color: var(--lp-muted);">
+                                Share files safely with trusted individuals.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-6 col-lg-3">
+                    <div class="tv-land-feature-card">
+                        <span class="tv-land-feature-icon"><i class="bi bi-shield-check"></i></span>
+                        <div>
+                            <h3 class="h6 fw-bold mb-1">Permission Management</h3>
+                            <p class="small mb-0" style="color: var(--lp-muted);">
+                                Control who can view or download.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-6 col-lg-3">
+                    <div class="tv-land-feature-card">
+                        <span class="tv-land-feature-icon"><i class="bi bi-bar-chart-fill"></i></span>
+                        <div>
+                            <h3 class="h6 fw-bold mb-1">Activity and Audit Tracking</h3>
+                            <p class="small mb-0" style="color: var(--lp-muted);">
+                                Monitor every access and action.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Deep-Teal Footer -->
+    <footer class="tv-land-footer">
+        <div class="container">
+            <div class="d-flex flex-column flex-md-row align-items-center justify-content-between gap-3">
+                <div class="d-flex align-items-center gap-2">
+                    <svg width="30" height="30" viewBox="0 0 40 40" aria-hidden="true">
+                        <path d="M20 4 L33 9 V19.5 C33 27 27.5 32.5 20 35.5 C12.5 32.5 7 27 7 19.5 V9 Z" fill="none" stroke="#FFFFFF" stroke-width="2.4"/>
+                        <rect x="15.5" y="18" width="9" height="7" rx="1.6" fill="#FFFFFF"/>
+                        <path d="M17.2 18 V15.8 C17.2 14.2 18.4 13 20 13 C21.6 13 22.8 14.2 22.8 15.8 V18" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round"/>
+                    </svg>
+                    <div>
+                        <div class="fw-bold lh-sm">TrustVault</div>
+                        <div style="font-size: 0.72rem; opacity: 0.8;">Share Securely. Always.</div>
+                    </div>
+                </div>
+
+                <div class="d-flex align-items-center gap-3">
+                    {% if current_user.is_authenticated %}
+                        <a href="{{ url_for('auth.dashboard') }}">Dashboard</a>
+                        <span class="opacity-50">|</span>
+                        <a href="{{ url_for('documents.my_documents') }}">My Documents</a>
+                    {% else %}
+                        <a href="{{ url_for('auth.login') }}">Login</a>
+                        <span class="opacity-50">|</span>
+                        <a href="{{ url_for('auth.register') }}">Register</a>
+                    {% endif %}
+                </div>
+
+                <div class="small" style="opacity: 0.85;">
+                    &copy; 2026 TrustVault. All rights reserved.
+                </div>
+            </div>
+        </div>
+    </footer>
+</div>
+{% endblock %}

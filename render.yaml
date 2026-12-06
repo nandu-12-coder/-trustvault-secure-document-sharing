@@ -1,0 +1,31 @@
+services:
+  - type: web
+    name: trustvault-nandini
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: flask --app run.py db upgrade && gunicorn --bind 0.0.0.0:$PORT --workers 2 --threads 4 --timeout 120 run:app
+    healthCheckPath: /health
+    envVars:
+      - key: FLASK_APP
+        value: run.py
+      - key: FLASK_ENV
+        value: production
+      - key: SECRET_KEY
+        generateValue: true
+      - key: TRUSTVAULT_ENCRYPTION_KEY
+        sync: false
+      - key: DATABASE_URL
+        fromDatabase:
+          name: trustvault-db
+          property: connectionString
+      - key: TRUSTVAULT_STORAGE_DIR
+        value: /opt/render/project/src/private_storage
+      - key: TRUSTVAULT_MAX_UPLOAD_MB
+        value: "16"
+
+databases:
+  - name: trustvault-db
+    plan: free
+    databaseName: trustvault_db
+    user: trustvault_user

@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}Sign In{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center align-items-center py-2">
+    <div class="col-md-6 col-lg-5">
+        <div class="tv-card p-4">
+            <div class="text-center mb-3">
+                <span class="tv-stat-icon mx-auto mb-2"><i class="bi bi-shield-lock-fill"></i></span>
+                <h1 class="h4 fw-bold mb-1">Sign In to TrustVault</h1>
+                <p class="text-muted small mb-0">Server-side sessions &amp; brute-force lockout active</p>
+            </div>
+
+            <form id="tvLoginForm" method="post" action="{{ url_for('auth.login', next=request.args.get('next')) }}" autocomplete="on" novalidate data-tv-loading>
+                {{ form.hidden_tag() }}
+
+                <div class="mb-3">
+                    {{ form.email.label(class="form-label fw-semibold small") }}
+                    {{ form.email(class="form-control", placeholder="name@example.com", autocomplete="username", autocapitalize="none", spellcheck="false") }}
+                    {% for err in form.email.errors %}
+                        <div class="text-danger small mt-1">{{ err }}</div>
+                    {% endfor %}
+                </div>
+
+                <div class="mb-3">
+                    {{ form.password.label(class="form-label fw-semibold small") }}
+                    {{ form.password(class="form-control", placeholder="Enter your password", autocomplete="current-password") }}
+                    {% for err in form.password.errors %}
+                        <div class="text-danger small mt-1">{{ err }}</div>
+                    {% endfor %}
+                </div>
+
+                <div class="mb-4 d-flex align-items-center justify-content-between">
+                    <div class="form-check">
+                        {{ form.remember_me(class="form-check-input", id="remember_me") }}
+                        {{ form.remember_me.label(class="form-check-label small text-muted", for="remember_me") }}
+                    </div>
+                </div>
+
+                <div class="d-grid">
+                    {{ form.submit(class="btn tv-btn-primary py-2 fw-semibold") }}
+                </div>
+            </form>
+
+            <hr class="my-4">
+            <p class="text-center small text-muted mb-0">
+                New to TrustVault? <a class="fw-semibold text-decoration-none" style="color: var(--tv-teal-deep);" href="{{ url_for('auth.register') }}">Create an account</a>
+            </p>
+        </div>
+    </div>
+</div>
+
+<script>
+(function () {
+    const loginForm = document.getElementById("tvLoginForm");
+    const rememberBox = document.getElementById("remember_me");
+    const passwordInput = document.getElementById("password");
+    if (!loginForm || !rememberBox || !passwordInput) return;
+
+    loginForm.addEventListener("submit", function () {
+        if (!rememberBox.checked) {
+            loginForm.setAttribute("autocomplete", "off");
+            passwordInput.setAttribute("autocomplete", "off");
+        } else {
+            loginForm.setAttribute("autocomplete", "on");
+            passwordInput.setAttribute("autocomplete", "current-password");
+        }
+    });
+})();
+</script>
+{% endblock %}
